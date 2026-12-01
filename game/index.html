@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PULAU LAPAR — mangrove monsoon survival</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<canvas id="world" aria-label="PULAU LAPAR: guide Raka across six Indonesian monsoon islets, gathering, crafting, cooking, and escaping by raft"></canvas>
+
+<div id="game-ui" aria-hidden="false">
+  <section id="left-hud" class="hud-panel">
+    <div class="brand-lockup">
+      <div>
+        <h1>PULAU<br>LAPAR</h1>
+        <p>6 islets · 18 recipes · 12 creatures<br>9 monsoon days</p>
+      </div>
+      <div class="day-medallion">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="27" class="dial-ring"></circle>
+          <path id="day-sun-arc" d="" class="dial-arc"></path>
+        </svg>
+        <strong id="hud-day">1</strong><small>/9</small>
+      </div>
+    </div>
+
+    <div class="day-strip">
+      <div><span>HARI</span><b id="hud-day-label">Day 1</b></div>
+      <div><span>JAM</span><b id="hud-clock">06.00</b></div>
+      <div><span>ISLET</span><b id="hud-islet">Teluk Bangkai</b></div>
+    </div>
+
+    <div class="meters" aria-label="survival meters">
+      <div class="meter health"><span>Health</span><div><i id="meter-health"></i></div><b id="meter-health-n">100</b></div>
+      <div class="meter hunger"><span>Hunger</span><div><i id="meter-hunger"></i></div><b id="meter-hunger-n">100</b></div>
+      <div class="meter hydration"><span>Hydration</span><div><i id="meter-hydration"></i></div><b id="meter-hydration-n">100</b></div>
+      <div class="meter warmth"><span>Warmth</span><div><i id="meter-warmth"></i></div><b id="meter-warmth-n">100</b></div>
+      <div class="meter stamina"><span>Stamina</span><div><i id="meter-stamina"></i></div><b id="meter-stamina-n">100</b></div>
+    </div>
+
+    <div class="objective-card">
+      <h2>HALUAN · OBJECTIVE</h2>
+      <p id="objective-text">Gather wreckage and light a fire.</p>
+      <div id="objective-pips" class="objective-pips"></div>
+    </div>
+
+    <div class="map-card">
+      <canvas id="minimap" width="184" height="118"></canvas>
+      <div class="map-caption"><span id="map-islet-count">1/6 islets</span><span id="map-raft-state">raft missing</span></div>
+    </div>
+  </section>
+
+  <aside id="weather-card" class="hud-panel">
+    <div class="weather-head"><h2 id="weather-name">Gerimis Bakau</h2><b id="weather-pressure">1004 hPa</b></div>
+    <div class="weather-lines">
+      <label>rain</label><div class="weather-bar"><i id="weather-rain"></i></div><span id="weather-wind">8 kn</span>
+      <label>tide</label><div class="weather-bar tide"><i id="weather-tide"></i></div><span id="weather-tide-label">surut</span>
+    </div>
+    <div class="progress-chips">
+      <span id="chip-islets">1/6 islets</span><span id="chip-recipes">0/18 recipes</span><span id="chip-creatures">0/12 bested</span>
+    </div>
+  </aside>
+
+  <aside id="craft-panel" class="hud-panel closed" aria-label="recipe book">
+    <div class="panel-title-row">
+      <div><h2>DAPUR &amp; ALAT</h2><p>18 recipes · seven tools, six camp works, five hot meals</p></div>
+      <button id="craft-close" type="button">C close</button>
+    </div>
+    <div class="craft-progress"><b id="craft-count">0/18 prepared</b><span id="craft-hint-line">recipes answer weather, hunger and teeth</span></div>
+    <nav class="craft-tabs" aria-label="recipe filters">
+      <button data-tab="all" class="active">ALL</button><button data-tab="tool">TOOLS</button><button data-tab="camp">CAMP</button><button data-tab="meal">MEALS</button>
+    </nav>
+    <div id="craft-list" class="craft-list"></div>
+  </aside>
+
+  <aside id="journal-panel" class="hud-panel closed" aria-label="expedition journal">
+    <div class="panel-title-row">
+      <div><h2>JURNAL PULAU</h2><p>objectives, islets, creatures, controls</p></div>
+      <button id="journal-close" type="button">J close</button>
+    </div>
+    <div id="journal-body" class="journal-body"></div>
+  </aside>
+
+  <div id="prompt" class="prompt-line">WASD move · E gather · LMB strike · C recipes</div>
+  <div id="hotbar" class="hotbar" aria-label="small inventory"></div>
+  <div id="controls-strip">WASD move · Shift sprint · E gather/use · LMB strike · C recipes · J journal · F eat/drink · H help</div>
+
+  <section id="title-screen" class="screen-veil">
+    <div class="title-card">
+      <p class="kicker">an original mangrove survival tale</p>
+      <h2>PULAU LAPAR</h2>
+      <p class="title-copy">Raka wakes beside the broken ketch <em>Aruna Laut</em>. Nine monsoon days remain before the rescue window closes. Read the tides, cook against the rain, learn twelve creature tempers, build a raft and raise a smoky signal.</p>
+      <div class="title-facts"><span>6 islets</span><span>18 recipes</span><span>12 creatures</span><span>9 days</span></div>
+      <button id="start-button" type="button">Begin on Teluk Bangkai</button>
+      <p class="controls-note">WASD / arrows move · mouse aims · LMB harvests or strikes · E gathers and uses camp works</p>
+    </div>
+  </section>
+
+  <section id="end-screen" class="screen-veil hidden">
+    <div class="end-card">
+      <p id="end-kicker" class="kicker">RESCUED AT DAWN</p>
+      <h2 id="end-title">The signal smoke answered.</h2>
+      <p id="end-copy">A perahu rescue crew crosses the sandbar at first light.</p>
+      <div class="end-scene" aria-hidden="true"><i class="sun"></i><i class="smoke one"></i><i class="smoke two"></i><i class="sail"></i><i class="hull"></i><i class="wake"></i></div>
+      <div id="end-stats" class="end-stats"></div>
+      <button id="restart-button" type="button">Survive again</button>
+    </div>
+  </section>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
